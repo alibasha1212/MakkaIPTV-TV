@@ -1,15 +1,14 @@
 # Makka IPTV
 
-IPTV player app for Samsung Tizen and LG webOS smart TVs.
+IPTV player app for Samsung Tizen smart TVs.
 
-تطبيق مكه IPTV لتشغيل قنوات الـ IPTV على شاشات سامسونج الذكية (Tizen) وشاشات LG الذكية (webOS).
+تطبيق مكه IPTV لتشغيل قنوات الـ IPTV على شاشات سامسونج الذكية (Tizen).
 
-## Packages / الملفات
+## Package / الملف
 
 | File | Platform |
 | --- | --- |
 | `MakkaIPTV_Samsung_Tizen.wgt` | Samsung Tizen smart TVs |
-| `MakkaIPTV_LG_webOS.ipk` | LG webOS smart TVs |
 
 Current version: **v1.4.0**
 
@@ -25,25 +24,21 @@ Current version: **v1.4.0**
 ٢. افتح Apps2Samsung، ضيف الملف، وثبّته على الشاشة.
 ٣. التطبيق بيوقّع الملف بشهادة سامسونج بتاعتك وقت التثبيت، فمش محتاج توقّعه بنفسك.
 
-## Install on LG / التثبيت على LG
+## About the package / عن الملف
 
-1. Download `MakkaIPTV_LG_webOS.ipk` from the Releases page.
-2. Sign the package with your own LG developer certificate.
-3. Install it to the TV with the LG developer tools.
+The package is unsigned. It is signed with your own Samsung certificate during installation through Apps2Samsung.
 
-١. نزّل ملف `MakkaIPTV_LG_webOS.ipk` من صفحة الإصدارات.
-٢. وقّع الملف بشهادة مطوّر LG بتاعتك.
-٣. ثبّته على الشاشة بأدوات مطوّر LG.
-
-## About the packages / عن الملفات
-
-Both packages are unsigned. The `.wgt` is signed with your own Samsung certificate during installation through Apps2Samsung. The `.ipk` must be signed with your own LG developer certificate before installation.
-
-الملفين مش موقّعين. ملف `.wgt` بيتوقّع بشهادة سامسونج بتاعتك وقت التثبيت من خلال Apps2Samsung. وملف `.ipk` لازم يتوقّع بشهادة مطوّر LG بتاعتك قبل التثبيت.
+الملف مش موقّع. بيتوقّع بشهادة سامسونج بتاعتك وقت التثبيت من خلال Apps2Samsung.
 
 The app is an IPTV player. It does not include any channels or subscription, you add your own from the app.
 
 التطبيق مشغّل IPTV بس، ومش جواه أي قنوات ولا اشتراك. إنت اللي بتضيف اشتراكك من جوه التطبيق.
+
+## LG webOS / شاشات LG
+
+The LG webOS package is not published in this repository. Ask the owner for it directly.
+
+ملف LG مش منشور في المستودع ده. اطلبه من صاحب التطبيق على طول.
 
 ## Reusing this app / إعادة الاستخدام
 
