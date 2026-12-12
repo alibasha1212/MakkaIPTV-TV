@@ -1,0 +1,73 @@
+name: makka-iptv-fix-asset-name
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Rename the release asset to its exact filename
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, hashlib, re, urllib.request, urllib.error
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          tag = "v1.4.0"
+          asset_name = "MakkaIPTV_Samsung_Tizen.wgt"
+          src = "https://github.com/alibasha1212/moka1212/releases/download/v1.4.0/MakkaIPTV_Samsung_Tizen.wgt"
+          expect = "e18fd0adb9cbcc00ec06066e62f8ec3033f12c35ef5895461b0810945894b40c"
+
+          def api(method, url, data=None, headers=None):
+              h = {"Authorization": "Bearer " + token,
+                   "Accept": "application/vnd.github+json",
+                   "User-Agent": "makka-release"}
+              if headers:
+                  h.update(headers)
+              req = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      body = r.read()
+                      return r.status, (json.loads(body) if body else {})
+              except urllib.error.HTTPError as e:
+                  if e.code == 404:
+                      return 404, {}
+                  raise
+
+          with urllib.request.urlopen(src) as r:
+              blob = r.read()
+          got = hashlib.sha256(blob).hexdigest()
+          assert got == expect, "hash mismatch: " + got
+          print("package bytes:", len(blob), "sha256 ok")
+
+          st, rel = api("GET", "https://api.github.com/repos/%s/releases/tags/%s" % (repo, tag))
+          assert st == 200, "release %s not found" % tag
+          rel_id = rel["id"]
+          print("release", tag, "id", rel_id)
+
+          st, assets = api("GET", "https://api.github.com/repos/%s/releases/%s/assets" % (repo, rel_id))
+          print("assets before:", [a["name"] for a in assets])
+          for a in assets:
+              if a["name"] != asset_name and re.search(r"MakkaIPTV_Samsung_Tizen[.]wgt$", a["name"]):
+                  api("DELETE", "https://api.github.com/repos/%s/releases/assets/%s" % (repo, a["id"]))
+                  print("removed misnamed asset:", a["name"])
+              elif a["name"] == asset_name:
+                  api("DELETE", "https://api.github.com/repos/%s/releases/assets/%s" % (repo, a["id"]))
+                  print("removed existing exact asset before re-upload")
+
+          url = "https://uploads.github.com/repos/%s/releases/%s/assets?name=%s" % (repo, rel_id, asset_name)
+          st, up = api("POST", url, data=blob, headers={"Content-Type": "application/octet-stream"})
+          print("upload status", st, "name", up.get("name"), "size", up.get("size"))
+
+          st, assets = api("GET", "https://api.github.com/repos/%s/releases/%s/assets" % (repo, rel_id))
+          names = [a["name"] for a in assets]
+          print("assets after:", names)
+          assert names == [asset_name], "unexpected asset list: %s" % names
+          print("exact name only, pattern matches:", bool(re.match(r"^MakkaIPTV_Samsung_Tizen[.]wgt$", names[0])))
+          PY
